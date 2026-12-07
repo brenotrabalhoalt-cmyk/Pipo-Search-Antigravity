@@ -18,10 +18,9 @@ query($keyword: String, $sortType: Int, $page: Int, $limit: Int) {
       itemId
       shopId
       productName
-      price
       priceMin
       priceMax
-      historicalPrice
+      priceDiscountRate
       sales
       ratingStar
       imageUrl
@@ -31,18 +30,36 @@ query($keyword: String, $sortType: Int, $page: Int, $limit: Int) {
   }
 }`;
 
-// Shopee Affiliate Open API uses Int64 for itemId and shopId in productOfferV2
-export const QUERY_PRODUCT_EXACT = `
+// Shopee Affiliate Open API uses Int64 (or Int in some schema revisions) for itemId and shopId
+export const QUERY_PRODUCT_EXACT_INT64 = `
 query($itemId: Int64, $shopId: Int64, $limit: Int) {
   productOfferV2(itemId: $itemId, shopId: $shopId, limit: $limit) {
     nodes {
       itemId
       shopId
       productName
-      price
       priceMin
       priceMax
-      historicalPrice
+      priceDiscountRate
+      sales
+      ratingStar
+      imageUrl
+      offerLink
+      productLink
+    }
+  }
+}`;
+
+export const QUERY_PRODUCT_EXACT_INT = `
+query($itemId: Int, $shopId: Int, $limit: Int) {
+  productOfferV2(itemId: $itemId, shopId: $shopId, limit: $limit) {
+    nodes {
+      itemId
+      shopId
+      productName
+      priceMin
+      priceMax
+      priceDiscountRate
       sales
       ratingStar
       imageUrl
@@ -59,6 +76,7 @@ export interface ShopeeOfferNode {
   price?: string | number;
   priceMin?: string | number;
   priceMax?: string | number;
+  priceDiscountRate?: string | number;
   historicalPrice?: string | number;
   sales?: string | number;
   ratingStar?: string | number;
@@ -102,9 +120,17 @@ export function mapShopeeNodeToCandidate(node: ShopeeOfferNode): ShopeeCandidate
   const price = directPrice > 0 ? directPrice : priceMin;
 
   const historicalPrice = toNumber(node.historicalPrice);
+  const discountRate = toNumber(node.priceDiscountRate);
   const priceMax = toNumber(node.priceMax);
-  const originalPrice =
-    historicalPrice > price ? historicalPrice : priceMax > price ? priceMax : 0;
+
+  let originalPrice = 0;
+  if (historicalPrice > price) {
+    originalPrice = historicalPrice;
+  } else if (price > 0 && discountRate > 0 && discountRate < 100) {
+    originalPrice = Math.round((price / (1 - discountRate / 100)) * 100) / 100;
+  } else if (priceMax > price) {
+    originalPrice = priceMax;
+  }
 
   const id =
     shopId && itemId
@@ -134,11 +160,23 @@ export async function fetchShopeeExactProduct(
   shopId: string,
   itemId: string
 ): Promise<ShopeeCandidate | null> {
-  const data = await client.graphql<ProductOfferV2Response>(QUERY_PRODUCT_EXACT, {
+  const variables = {
     itemId: toGraphqlInt64(itemId),
     shopId: toGraphqlInt64(shopId),
     limit: 1,
-  });
+  };
+
+  let data: ProductOfferV2Response;
+  try {
+    data = await client.graphql<ProductOfferV2Response>(QUERY_PRODUCT_EXACT_INT64, variables);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (/expecting type\s+Int\b|Unknown type\s+"?Int64"?/i.test(msg)) {
+      data = await client.graphql<ProductOfferV2Response>(QUERY_PRODUCT_EXACT_INT, variables);
+    } else {
+      throw err;
+    }
+  }
 
   const nodes = data.productOfferV2?.nodes ?? [];
   if (nodes.length === 0) return null;

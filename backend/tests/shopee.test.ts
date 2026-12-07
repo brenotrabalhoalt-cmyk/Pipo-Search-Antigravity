@@ -6,7 +6,12 @@ import { TtlCache } from "../src/core/cache";
 import { HttpError } from "../src/core/types";
 import { ShopeeClient, signShopeePayload } from "../src/platforms/shopee/client";
 import { extractShopeeIdsFromUrl, resolveShopeeUrl } from "../src/platforms/shopee/resolver";
-import { searchShopeeByLink, searchShopeeByText } from "../src/platforms/shopee/search";
+import {
+  fetchShopeeExactProduct,
+  mapShopeeNodeToCandidate,
+  searchShopeeByLink,
+  searchShopeeByText,
+} from "../src/platforms/shopee/search";
 
 function makeMockShopeeNodes(count: number, prefix = "Tênis Nike") {
   return Array.from({ length: count }, (_, i) => ({
@@ -222,4 +227,60 @@ test("searchShopeeByText runs parallel queries, returns 10 items, and applies fa
   }
   const okItems = res.items.filter((i) => i.product.id !== "shopee:501_10001");
   assert.ok(okItems.every((i) => i.product.affiliate === true));
+});
+
+test("mapShopeeNodeToCandidate computes price and originalPrice from priceMin/priceDiscountRate and fetchShopeeExactProduct falls back to Int", async () => {
+  const mapped = mapShopeeNodeToCandidate({
+    itemId: "999",
+    shopId: "111",
+    productName: "Tênis Promo",
+    priceMin: "80",
+    priceMax: "120",
+    priceDiscountRate: "20",
+    sales: "150",
+    ratingStar: "4.9",
+    imageUrl: "https://cf.shopee.com.br/a.jpg",
+    offerLink: "https://s.shopee.com.br/abc",
+  });
+  assert.ok(mapped);
+  assert.equal(mapped.price, 80);
+  assert.equal(mapped.originalPrice, 100);
+
+  let callNum = 0;
+  const mockHttp = {
+    post: async (_url: string, body: string) => {
+      callNum += 1;
+      const parsed = JSON.parse(body);
+      if (callNum === 1 && parsed.query.includes("Int64")) {
+        return {
+          status: 200,
+          data: { errors: [{ message: "Variable $itemId of type Int64 used in position expecting type Int" }] },
+        };
+      }
+      return {
+        status: 200,
+        data: {
+          data: {
+            productOfferV2: {
+              nodes: [
+                {
+                  itemId: "999",
+                  shopId: "111",
+                  productName: "Tênis Promo",
+                  priceMin: "80",
+                  offerLink: "https://s.shopee.com.br/abc",
+                },
+              ],
+            },
+          },
+        },
+      };
+    },
+  } as unknown as AxiosInstance;
+
+  const client = new ShopeeClient({ partnerId: "123", partnerKey: "key" }, mockHttp);
+  const exact = await fetchShopeeExactProduct(client, "111", "999");
+  assert.equal(callNum, 2);
+  assert.ok(exact);
+  assert.equal(exact.price, 80);
 });

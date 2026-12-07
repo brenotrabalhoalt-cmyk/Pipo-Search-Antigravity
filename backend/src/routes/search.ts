@@ -200,15 +200,17 @@ export function createSearchHandler(deps: SearchRouteDeps) {
             shopeeItems = shopeeRes.value.items;
             warnings.push(...shopeeRes.value.warnings);
           } else {
+            const rawErr =
+              shopeeRes.reason instanceof Error
+                ? shopeeRes.reason.message
+                : String(shopeeRes.reason);
+            const safeErr = redactSecrets(rawErr).slice(0, 180);
             logEvent("warn", "Shopee falhou na busca auto", {
               route: "/api/search",
               platform: "shopee",
-              error:
-                shopeeRes.reason instanceof Error
-                  ? shopeeRes.reason.message
-                  : String(shopeeRes.reason),
+              error: safeErr,
             });
-            warnings.push("Não foi possível buscar produtos na Shopee no momento.");
+            warnings.push(`Não foi possível buscar produtos na Shopee no momento (${safeErr}).`);
           }
 
           if (mlRes.status === "fulfilled") {

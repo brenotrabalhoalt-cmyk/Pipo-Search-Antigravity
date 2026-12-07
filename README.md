@@ -136,7 +136,7 @@ A busca de candidatos do ML está isolada em `fetchMLCandidates` ([`backend/src/
 - **Botão de ação em links curtos `meli.la` (`ML_ACTION_LINK_SELECTORS`)**: [`backend/src/platforms/mercadolivre/resolver.ts`](backend/src/platforms/mercadolivre/resolver.ts) — lista ordenada de seletores CSS (iniciando por `a.poly-component__link.poly-component__link--action-link`).
 - **Parâmetros de tracking removidos do ML (`ML_TRACKING_QUERY_PARAMS`)**: [`backend/src/platforms/mercadolivre/resolver.ts`](backend/src/platforms/mercadolivre/resolver.ts) — preserva `wid`, `sku`, `pdp_filters`, `item_id`.
 - **Seletores de cards da listagem ML (`ML_LISTA_SELECTORS`)**: [`backend/src/platforms/mercadolivre/search.ts`](backend/src/platforms/mercadolivre/search.ts) — seletores dos cards `.poly-card` / `.ui-search-layout__item`.
-- **Schema `productOfferV2` da Shopee (`QUERY_PRODUCT_EXACT`)**: [`backend/src/platforms/shopee/search.ts`](backend/src/platforms/shopee/search.ts) — usa `$itemId: Int64, $shopId: Int64, $limit: Int` (via variáveis GraphQL, sem interpolação).
+- **Schema `productOfferV2` da Shopee**: [`backend/src/platforms/shopee/search.ts`](backend/src/platforms/shopee/search.ts) — usa os campos reais da API brasileira (`priceMin`, `priceMax`, `priceDiscountRate`; `price` e `historicalPrice` não existem no schema de `ProductOfferV2` da Shopee BR) e variáveis GraphQL (`Int64` com fallback automático para `Int`, sem interpolação).
 - **Pesos e cotas do pipeline**:
   - `TIER_MULTIPLIER`, `RESULT_COUNT`, `VARIATION_PREFIX_LENGTH` em [`backend/src/core/pipeline.ts`](backend/src/core/pipeline.ts).
   - `PLATFORM_MIN_QUOTA` em [`backend/src/core/merge.ts`](backend/src/core/merge.ts).
