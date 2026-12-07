@@ -104,7 +104,7 @@ O projeto também inclui funções Serverless Node.js na raiz ([`api/search.ts`]
    - `SHOPEE_PARTNER_KEY`
    - `ML_AFFILIATE_TAG` (ex.: `gruposrf`)
    - `ML_SESSION_JSON` (cole o conteúdo do `mercadolivre.json`) **ou** `ML_COOKIE_HEADER` (apenas os cookies de `mercadolivre.com.br` no formato `nome=valor; ...`).
-4. Faça o deploy. O frontend (`frontend/`) é copiado para `public/` no build e servido pela CDN da Vercel, enquanto `/api/search` roda no runtime Node.js da Vercel (com timeout externo padrão reduzido para `7500ms` quando `VERCEL=1`).
+4. Faça o deploy (com **Root Directory** vazio na raiz `.`). O [`vercel.json`](vercel.json) aponta `outputDirectory` diretamente para `frontend/` (servido pela CDN da Vercel), enquanto `/api/search` e `/api/health` rodam no runtime Node.js da Vercel (com timeout externo padrão reduzido para `7500ms` quando `VERCEL=1`).
 
 > **Observações do modo Serverless**: cache e rate limit em memória valem por instância aquecida (podendo zerar em cold starts), e o Mercado Livre pode exigir renovação periódica de `ML_SESSION_JSON`/`ML_COOKIE_HEADER` ou bloquear buscas por texto a partir de IPs de datacenter.
 
