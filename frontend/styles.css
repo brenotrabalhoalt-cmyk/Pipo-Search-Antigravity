@@ -1,0 +1,86 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 16px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+#search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 16px 0;
+}
+
+#search-form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+#query-input {
+  flex: 1 1 280px;
+  padding: 8px;
+}
+
+#platform-select,
+#submit-btn {
+  padding: 8px 12px;
+}
+
+#error-area {
+  border: 1px solid #c00;
+  padding: 8px 12px;
+  margin: 12px 0;
+}
+
+#warnings-area {
+  border: 1px solid #996600;
+  padding: 8px 24px;
+  margin: 12px 0;
+}
+
+.product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.product-card {
+  border: 1px solid #ccc;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.product-card[data-cheapest="true"] {
+  border: 2px solid #000;
+}
+
+.product-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+}
+
+.cheapest-badge {
+  font-weight: bold;
+}
+
+.chat-entry {
+  border-bottom: 1px solid #eee;
+  padding: 6px 0;
+  font-size: 0.9rem;
+}

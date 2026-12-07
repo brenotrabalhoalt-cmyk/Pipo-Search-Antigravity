@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buscador de Promoções</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Buscador de Promoções</h1>
+      <p>Envie o nome de um produto ou um link da Shopee ou Mercado Livre.</p>
+    </header>
+
+    <section id="chat-history" aria-live="polite"></section>
+
+    <form id="search-form" autocomplete="off">
+      <label for="platform-select">Plataforma</label>
+      <select id="platform-select" name="platform">
+        <option value="auto" selected>Auto (Shopee + Mercado Livre)</option>
+        <option value="shopee">Shopee</option>
+        <option value="mercadolivre">Mercado Livre</option>
+      </select>
+
+      <label for="query-input">Produto ou link</label>
+      <input
+        id="query-input"
+        name="query"
+        type="text"
+        maxlength="500"
+        placeholder="Ex.: tênis nike ou https://shopee.com.br/..."
+        required
+      />
+
+      <button id="submit-btn" type="submit">Buscar</button>
+    </form>
+
+    <div id="status-area" role="status" hidden>Carregando...</div>
+    <div id="error-area" role="alert" hidden></div>
+    <ul id="warnings-area" hidden></ul>
+
+    <section id="original-section" hidden>
+      <h2>Produto original</h2>
+      <div id="original-container"></div>
+    </section>
+
+    <section id="products-section" hidden>
+      <h2>Resultados</h2>
+      <div id="products-container"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

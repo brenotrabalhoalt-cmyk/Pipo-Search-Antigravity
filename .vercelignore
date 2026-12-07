@@ -1,0 +1,12 @@
+backend/secrets
+backend/.env
+backend/node_modules
+backend/dist
+backend/tests
+mercadolivre.json
+Linkresolver.js
+ML-LinkBuilder.js
+Shopeeresolver.js
+public
+.env
+.env.*

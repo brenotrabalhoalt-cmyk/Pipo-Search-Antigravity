@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/
+.vercel/
+.env
+.env.*
+!.env.example
+secrets/
+**/secrets/
+mercadolivre.json
+**/mercadolivre.json
